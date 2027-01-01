@@ -16,6 +16,7 @@ export const COUNTRIES: Record<string, Country> = {
   AE: { name: "United Arab Emirates", lat: 24, lon: 54, region: "Middle East & Africa" },
   AR: { name: "Argentina", lat: -34, lon: -64, region: "Americas" },
   AU: { name: "Australia", lat: -25, lon: 134, region: "Asia-Pacific" },
+  BH: { name: "Bahrain", lat: 26.05, lon: 50.55, region: "Middle East & Africa" },
   BM: { name: "Bermuda", lat: 32.3, lon: -64.8, region: "Americas" },
   BR: { name: "Brazil", lat: -10, lon: -52, region: "Americas" },
   BS: { name: "Bahamas", lat: 24.5, lon: -77.5, region: "Americas" },
