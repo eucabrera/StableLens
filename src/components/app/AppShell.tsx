@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { Suspense, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
@@ -26,15 +26,27 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardIcon },
-  { label: "Peg monitor", href: "/peg", icon: PegIcon, soon: "S4" },
+  { label: "Peg monitor", href: "/monitor", icon: PegIcon },
   { label: "Directory", href: "/directory", icon: DirectoryIcon, soon: "S5" },
   { label: "Regulation", href: "/regulation", icon: RegulationIcon, soon: "S6" },
   { label: "Research library", href: "/library", icon: LibraryIcon, soon: "S6" },
   { label: "Analysis tools", href: "/tools", icon: ToolsIcon, soon: "S7" },
 ];
 
+/** Reads the pathname for the active link. Dynamic routes need it inside <Suspense>. */
 function Nav({ onNavigate }: { onNavigate: () => void }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavList pathname={null} onNavigate={onNavigate} />}>
+      <ActiveNav onNavigate={onNavigate} />
+    </Suspense>
+  );
+}
+
+function ActiveNav({ onNavigate }: { onNavigate: () => void }) {
+  return <NavList pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate: () => void }) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-0.5 px-3">
       {NAV.map(({ label, href, icon: Icon, soon }) => {
@@ -53,7 +65,7 @@ function Nav({ onNavigate }: { onNavigate: () => void }) {
             </span>
           );
         }
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active = pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}

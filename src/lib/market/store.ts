@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { runPegMonitor } from "@/lib/peg/monitor";
 import { fetchMarketSnapshot, HISTORY_DAYS } from "./sources";
 import type { MarketData, MarketSnapshot, PegMechanism, Stablecoin } from "./types";
 
@@ -89,9 +90,12 @@ export async function saveSnapshot(snapshot: MarketSnapshot) {
   return { coins: rows.length, historyDays: historyRows.length, hasVolume: snapshot.hasVolume, at: now };
 }
 
-/** Fetches from the APIs and stores the result. Used by the cron route. */
+/** Fetches from the APIs, stores the result and runs the peg monitor. Used by the cron route. */
 export async function syncMarkets() {
-  return saveSnapshot(await fetchMarketSnapshot());
+  const snapshot = await fetchMarketSnapshot();
+  const market = await saveSnapshot(snapshot);
+  const peg = await runPegMonitor(snapshot.coins);
+  return { ...market, peg };
 }
 
 async function readCache(): Promise<MarketData | null> {

@@ -19,6 +19,10 @@
   --good: #1b4332;
   --good-soft: #d1fae5;
   --chart: #bf2a17;
+  --status-ok: #1b7a4b;
+  --status-watch: #c98a06;
+  --status-watch-text: #8a5d00;
+  --status-off: #bf2a17;
 }
 
 [data-theme="dark"] {
@@ -36,6 +40,10 @@
   --good: #7ddbb0;
   --good-soft: #15342a;
   --chart: #e5533f;
+  --status-ok: #34b27b;
+  --status-watch: #e0a526;
+  --status-watch-text: #f0c05a;
+  --status-off: #e5533f;
 }
 
 @theme inline {
