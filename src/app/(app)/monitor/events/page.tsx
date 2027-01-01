@@ -42,7 +42,7 @@ async function Events() {
         <div>
           <h2 className="text-base font-semibold tracking-tight">Peg events, last 90 days</h2>
           <p className="text-sm text-muted">
-            A peg event starts when a monitored stablecoin moves beyond ±0.1% and ends once it is back within ±0.05%.
+            A peg event starts when a monitored stablecoin stays beyond ±0.1% for two checks in a row (about 10 minutes) and ends after 30 minutes back within ±0.05%.
             Recording started when the monitor went live.
           </p>
         </div>

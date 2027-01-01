@@ -32,8 +32,10 @@ Fusiona el PR a `main`. No hay funciones nuevas: el cron `sync-markets` de S3 ha
    (se borran las de más de 7 días).
 
 ## Notas de producto
-- Evento de peg: periodo con |desviación| > 0.1%. Se cierra cuando vuelve por debajo de 0.05%
-  (histéresis, para que el ruido alrededor de 0.1% no abra y cierre eventos sin parar).
+- Evento de peg: empieza cuando una moneda pasa **dos comprobaciones seguidas** (~10 min) fuera de
+  ±0.1%, y se cierra cuando lleva **30 minutos** de vuelta dentro de ±0.05%. Así un precio puntual
+  erróneo no abre eventos, y el ruido alrededor de 0.1% no abre y cierra eventos sin parar.
+- La misma alerta no se reenvía antes de **6 horas**, aunque empiece un evento nuevo.
 - Cada umbral (±0.1/0.5/1%) avisa como mucho una vez por evento. Si alguien tiene varios umbrales en
   la misma moneda y se cruzan a la vez, recibe un solo email con el más alto.
 - El historial de eventos empieza el día del despliegue: no hay datos anteriores.

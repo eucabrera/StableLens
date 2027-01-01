@@ -28,7 +28,7 @@ export function AlertsPanel({
         <h2 className="text-base font-semibold tracking-tight">{fixedCoin ? `Alerts for ${fixedCoin.symbol}` : "Your alerts"}</h2>
         <p className="text-sm text-muted">
           We email {email ? <span className="font-mono text-fg">{email}</span> : "you"} when a stablecoin moves past the threshold
-          you choose. One email per depeg, not one every 5 minutes.
+          you choose, once it has held for two checks (about 10 minutes). One email per depeg, and at most one per alert every 6 hours.
         </p>
       </div>
 

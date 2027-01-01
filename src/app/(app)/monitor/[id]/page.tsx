@@ -102,7 +102,7 @@ async function CoinMonitor({ params }: { params: PageProps<"/monitor/[id]">["par
         <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5">
           <div>
             <h2 className="text-base font-semibold tracking-tight">Peg events, last 90 days</h2>
-            <p className="text-sm text-muted">Periods beyond ±0.1%, closed once back within ±0.05%</p>
+            <p className="text-sm text-muted">Periods beyond ±0.1% for two checks in a row, closed after 30 minutes back within ±0.05%</p>
           </div>
           <EventsTable events={data.events} showCoin={false} />
         </section>
