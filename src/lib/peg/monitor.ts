@@ -4,7 +4,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PEG_MIN_MARKET_CAP, pegDeviationPct } from "@/lib/market/summary";
 import type { Stablecoin } from "@/lib/market/types";
 import { buildAlertEmail } from "./email";
-import { matchAlerts, planEvents, type ActiveEvent, type Notification, type PegReading, type Threshold } from "./detect";
+import {
+  CLOSE_AFTER_MINUTES,
+  matchAlerts,
+  planEvents,
+  summarizeHistory,
+  type ActiveEvent, type Notification, type PegReading, type Threshold } from "./detect";
 
 /** Raw 5-minute snapshots older than this are deleted. */
 export const SNAPSHOT_RETENTION_DAYS = 7;
@@ -36,6 +41,8 @@ export async function runPegMonitor(coins: Stablecoin[]) {
   const db = createAdminClient();
   const now = new Date().toISOString();
   const readings = monitoredReadings(coins);
+  // Read the previous syncs before storing this one.
+  const history = summarizeHistory(await recentSnapshots(db, now), Date.parse(now));
 
   if (readings.length > 0) {
     const { error } = await db.from("peg_snapshots").insert(
@@ -56,7 +63,7 @@ export async function runPegMonitor(coins: Stablecoin[]) {
     peakDeviationPct: Number(e.peak_deviation_pct),
   }));
 
-  const plan = planEvents(readings, active);
+  const plan = planEvents(readings, active, history);
 
   if (plan.open.length > 0) {
     const { error } = await db.from("peg_events").insert(
@@ -107,19 +114,41 @@ export async function runPegMonitor(coins: Stablecoin[]) {
   };
 }
 
+/** Snapshots from the last CLOSE_AFTER_MINUTES, paged to stay under PostgREST's row limit. */
+async function recentSnapshots(db: Db, now: string) {
+  const since = new Date(Date.parse(now) - CLOSE_AFTER_MINUTES * 60_000).toISOString();
+  const rows: { stablecoinId: string; deviationPct: number; capturedAt: string }[] = [];
+  const page = 1000;
+  for (let from = 0; ; from += page) {
+    const { data, error } = await db
+      .from("peg_snapshots")
+      .select("id, stablecoin_id, deviation_pct, captured_at")
+      .gt("captured_at", since)
+      .order("id")
+      .range(from, from + page - 1);
+    if (error) throw error;
+    for (const r of data ?? []) {
+      if (r.stablecoin_id) rows.push({ stablecoinId: r.stablecoin_id, deviationPct: Number(r.deviation_pct), capturedAt: r.captured_at });
+    }
+    if (!data || data.length < page) return rows;
+  }
+}
+
 async function notify(db: Db, crossings: ReturnType<typeof planEvents>["crossings"], coins: Stablecoin[], now: string) {
   if (crossings.length === 0) return 0;
   const ids = [...new Set(crossings.map((c) => c.stablecoinId))];
   const { data: alerts, error } = await db
     .from("alerts")
-    .select("id, email, stablecoin_id, threshold_pct")
+    .select("id, email, stablecoin_id, threshold_pct, last_notified_at")
     .eq("active", true)
     .in("stablecoin_id", ids);
   if (error) throw error;
 
   const notifications = matchAlerts(
     crossings,
-    (alerts ?? []).map((a) => ({ id: a.id, email: a.email, stablecoinId: a.stablecoin_id, thresholdPct: Number(a.threshold_pct) })),
+    (alerts ?? []).map((a) => ({ id: a.id, email: a.email, stablecoinId: a.stablecoin_id, thresholdPct: Number(a.threshold_pct),
+      lastNotifiedAt: a.last_notified_at,
+    })),
   );
   if (notifications.length === 0) return 0;
 
