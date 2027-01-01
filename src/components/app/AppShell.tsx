@@ -30,7 +30,7 @@ const NAV: NavItem[] = [
   { label: "Directory", href: "/directory", icon: DirectoryIcon },
   { label: "Regulation", href: "/regulation", icon: RegulationIcon },
   { label: "Research library", href: "/research", icon: LibraryIcon },
-  { label: "Analysis tools", href: "/tools", icon: ToolsIcon, soon: "S7" },
+  { label: "Analysis tools", href: "/tools", icon: ToolsIcon },
 ];
 
 /** Reads the pathname for the active link. Dynamic routes need it inside <Suspense>. */

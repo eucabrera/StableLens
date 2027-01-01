@@ -1,6 +1,8 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runPegMonitor } from "@/lib/peg/monitor";
+import { syncChainSupply } from "@/lib/flows/store";
+import { syncYields } from "@/lib/yields/store";
 import { fetchMarketSnapshot, HISTORY_DAYS } from "./sources";
 import type { MarketData, MarketSnapshot, PegMechanism, Stablecoin } from "./types";
 
@@ -95,7 +97,18 @@ export async function syncMarkets() {
   const snapshot = await fetchMarketSnapshot();
   const market = await saveSnapshot(snapshot);
   const peg = await runPegMonitor(snapshot.coins);
-  return { ...market, peg };
+  // Yields are optional: a DefiLlama yields outage must not break the market sync.
+  const yields = await syncYields().catch((err) => {
+    console.error("yields sync failed", err);
+    return { error: "yields_failed" };
+  });
+  // Keep each run short (the cron has a time limit): skip the chain backfill when yields were refreshed.
+  const yieldsRefreshed = "refreshed" in yields && yields.refreshed !== null;
+  const chains = await syncChainSupply(snapshot.coins, { backfill: !yieldsRefreshed }).catch((err) => {
+    console.error("chain supply sync failed", err);
+    return { error: "chains_failed" };
+  });
+  return { ...market, peg, yields, chains };
 }
 
 async function readCache(): Promise<MarketData | null> {

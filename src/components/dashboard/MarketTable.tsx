@@ -12,6 +12,7 @@ import {
   type CoinFilters,
 } from "@/lib/market/summary";
 import type { PegMechanism, Stablecoin } from "@/lib/market/types";
+import { ExportLinks } from "@/components/tools/ToolHeader";
 
 const TYPE_OPTIONS: { id: PegMechanism; label: string }[] = [
   { id: "fiat-backed", label: "Fiat-backed" },
@@ -136,11 +137,14 @@ export function MarketTable({ coins, chainOptions }: { coins: Stablecoin[]; chai
             {rows.length} of {coins.length} with market cap above $1M
           </p>
         </div>
-        {hasFilters && (
-          <button type="button" onClick={() => update({ types: [], chains: [] })} className="text-sm text-muted underline hover:text-fg">
-            Clear filters
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {hasFilters && (
+            <button type="button" onClick={() => update({ types: [], chains: [] })} className="text-sm text-muted underline hover:text-fg">
+              Clear filters
+            </button>
+          )}
+          <ExportLinks dataset="stablecoins" />
+        </div>
       </div>
 
       <div className="flex flex-col gap-3">
