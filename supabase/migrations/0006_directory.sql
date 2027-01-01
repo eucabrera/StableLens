@@ -2,11 +2,20 @@
 -- Extends the directory_entries table from 0001 (column names moved to English),
 -- adds review status for self-submitted companies and links to stablecoins.
 
-alter table directory_entries rename column nombre to name;
-alter table directory_entries rename column tipo to category;
-alter table directory_entries rename column cadenas to chains;
-alter table directory_entries rename column pais to country;
-alter table directory_entries rename column descripcion to description;
+-- Safe to re-run: renames only the columns that still have their old names.
+do $$
+declare
+  r record;
+begin
+  for r in select * from (values ('nombre', 'name'), ('tipo', 'category'), ('cadenas', 'chains'),
+                                 ('pais', 'country'), ('descripcion', 'description')) as m(old_name, new_name)
+  loop
+    if exists (select 1 from information_schema.columns
+               where table_schema = 'public' and table_name = 'directory_entries' and column_name = r.old_name) then
+      execute format('alter table public.directory_entries rename column %I to %I', r.old_name, r.new_name);
+    end if;
+  end loop;
+end $$;
 
 alter table directory_entries
   alter column chains set default '{}',
@@ -25,6 +34,9 @@ alter table directory_entries
   add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
 
+alter table directory_entries drop constraint if exists directory_entries_status_check;
+alter table directory_entries drop constraint if exists directory_entries_category_check;
+alter table directory_entries drop constraint if exists directory_entries_country_check;
 alter table directory_entries add constraint directory_entries_status_check
   check (status in ('pending', 'published', 'rejected'));
 alter table directory_entries add constraint directory_entries_category_check
@@ -37,8 +49,11 @@ create index if not exists directory_entries_status_idx on directory_entries (st
 
 -- Reads: published entries for everyone; people also see their own submissions.
 drop policy if exists "public read directory_entries" on directory_entries;
+drop policy if exists "read published or own directory_entries" on directory_entries;
 create policy "read published or own directory_entries" on directory_entries
   for select using (status = 'published' or submitted_by = auth.uid());
+
+drop policy if exists "submit directory_entries" on directory_entries;
 
 -- Self-submission: signed-in users can only create pending, non-featured entries as themselves.
 create policy "submit directory_entries" on directory_entries
