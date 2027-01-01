@@ -1,21 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  CategoryScale,
-  Chart,
-  Filler,
-  LinearScale,
-  LineController,
-  LineElement,
-  PointElement,
-  Tooltip,
-  type Plugin,
-} from "chart.js";
+import { type Plugin } from "chart.js";
 import { formatPct, formatPrice } from "@/lib/format";
+import { loadChart, type ChartInstance } from "@/lib/chartjs";
 import { useTheme } from "@/lib/useTheme";
 
-Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip);
 
 export interface SeriesPoint {
   t: string;
@@ -74,7 +64,12 @@ export function PegChart({ series24h, series7d, symbol }: { series24h: SeriesPoi
     const hi = Math.max(...points.map((p) => p.max), 1.002);
     const pad = (hi - lo) * 0.1;
 
-    const chart = new Chart(canvasRef.current, {
+    let chart: ChartInstance | undefined;
+    let cancelled = false;
+    const canvas = canvasRef.current;
+    void loadChart().then((Chart) => {
+      if (cancelled) return;
+      chart = new Chart(canvas, {
       type: "line",
       data: {
         labels: points.map((p) => p.t),
@@ -151,7 +146,11 @@ export function PegChart({ series24h, series7d, symbol }: { series24h: SeriesPoi
       },
       plugins: [crosshair],
     });
-    return () => chart.destroy();
+    });
+    return () => {
+      cancelled = true;
+      chart?.destroy();
+    };
   }, [points, theme, range]);
 
   return (

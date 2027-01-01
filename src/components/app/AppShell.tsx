@@ -9,6 +9,7 @@ import {
   CloseIcon,
   DashboardIcon,
   DirectoryIcon,
+  HelpIcon,
   LibraryIcon,
   MenuIcon,
   PegIcon,
@@ -113,6 +114,16 @@ export function AppShell({ user, children }: { user: ReactNode; children: ReactN
           </button>
         </div>
         <Nav onNavigate={close} />
+        <div className="mt-auto px-3">
+          <Link
+            href="/help"
+            onClick={close}
+            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-fg"
+          >
+            <HelpIcon className="shrink-0" />
+            Help &amp; FAQ
+          </Link>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -127,7 +138,7 @@ export function AppShell({ user, children }: { user: ReactNode; children: ReactN
           >
             <MenuIcon />
           </button>
-          <div className="lg:hidden">
+          <div className="hidden sm:block lg:hidden">
             <Logo />
           </div>
           <div className="ml-auto flex items-center gap-2">

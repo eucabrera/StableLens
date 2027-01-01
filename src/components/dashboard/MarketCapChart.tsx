@@ -1,23 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  CategoryScale,
-  Chart,
-  Filler,
-  LinearScale,
-  LineController,
-  LineElement,
-  PointElement,
-  Tooltip,
-  type Plugin,
-} from "chart.js";
+import { type Plugin } from "chart.js";
 import { formatPct, formatUsdCompact } from "@/lib/format";
 import { sliceHistory, type HistoryRange } from "@/lib/market/summary";
 import type { MarketPoint } from "@/lib/market/types";
+import { loadChart, type ChartInstance } from "@/lib/chartjs";
 import { useTheme } from "@/lib/useTheme";
 
-Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Filler, Tooltip);
 
 const RANGES: { id: HistoryRange; label: string }[] = [
   { id: "6m", label: "6M" },
@@ -74,7 +64,12 @@ export function MarketCapChart({ history }: { history: MarketPoint[] }) {
     const surface = cssVar("--surface");
     const font = { family: getComputedStyle(document.body).getPropertyValue("--font-dm-mono") || "monospace", size: 11 };
 
-    const chart = new Chart(canvasRef.current, {
+    let chart: ChartInstance | undefined;
+    let cancelled = false;
+    const canvas = canvasRef.current;
+    void loadChart().then((Chart) => {
+      if (cancelled) return;
+      chart = new Chart(canvas, {
       type: "line",
       data: {
         labels: points.map((p) => p.date),
@@ -147,7 +142,11 @@ export function MarketCapChart({ history }: { history: MarketPoint[] }) {
       },
       plugins: [crosshair],
     });
-    return () => chart.destroy();
+    });
+    return () => {
+      cancelled = true;
+      chart?.destroy();
+    };
   }, [points, theme]);
 
   const monthly = useMemo(() => points.filter((p, i) => i === points.length - 1 || p.date.slice(0, 7) !== points[i + 1].date.slice(0, 7)), [points]);

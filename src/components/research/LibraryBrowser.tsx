@@ -64,7 +64,7 @@ export function LibraryBrowser({ items }: { items: ResearchItem[] }) {
               onClick={() => update({ categories: toggle(filters.categories, c) })}
               className={chip(filters.categories.includes(c))}
             >
-              {CATEGORY_LABEL[c]} <span className="font-mono opacity-70">{counts[c]}</span>
+              {CATEGORY_LABEL[c]} <span className="font-mono">{counts[c]}</span>
             </button>
           ))}
         </div>

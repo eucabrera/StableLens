@@ -16,6 +16,8 @@ const MECHANISM: Record<string, string> = { "fiat-backed": "Fiat-backed", "crypt
 export default function ComparePage({ searchParams }: PageProps<"/tools/compare">) {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6">
+      {/* Static header paints with the page shell; the data streams in below. */}
+      <ToolHeader title="Stablecoin comparator" subtitle={`Compare up to ${MAX_COMPARE} stablecoins side by side.`} />
       <Suspense fallback={<div className="h-[32rem] animate-pulse rounded-lg border border-line bg-surface" />}>
         <Compare searchParams={searchParams} />
       </Suspense>
@@ -72,12 +74,10 @@ async function Compare({ searchParams }: { searchParams: PageProps<"/tools/compa
 
   return (
     <>
-      <ToolHeader
-        title="Stablecoin comparator"
-        subtitle={`Compare up to ${MAX_COMPARE} stablecoins side by side.`}
-        actions={<ExportLinks dataset="compare" query={`ids=${selected.join(",")}`} />}
-      />
-      <CoinPicker options={options} selected={selected} max={MAX_COMPARE} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <CoinPicker options={options} selected={selected} max={MAX_COMPARE} />
+        <ExportLinks dataset="compare" query={`ids=${selected.join(",")}`} />
+      </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="border-b border-line">

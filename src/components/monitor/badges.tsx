@@ -34,7 +34,7 @@ export function RiskBadge({ risk }: { risk: RiskScore }) {
       title={`Risk ${risk.score}/100 — peg ${peg}, backing ${backing}, size ${size}, supply ${supply}. See "How the risk score works".`}
       className={`inline-flex items-center gap-1 rounded border px-1.5 py-px font-mono text-[10px] uppercase ${RISK_STYLE[risk.band]}`}
     >
-      {risk.band} <span className="opacity-70">{risk.score}</span>
+      {risk.band} <span className="font-mono">{risk.score}</span>
     </span>
   );
 }

@@ -23,7 +23,7 @@ export function CompanyCard({ company: c, coins }: { company: Company; coins: st
         <CompanyLogo name={c.name} logoUrl={c.logoUrl} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="truncate font-semibold tracking-tight group-hover:underline">{c.name}</h3>
+            <h2 className="truncate text-base font-semibold tracking-tight group-hover:underline">{c.name}</h2>
             {c.featured && <FeaturedBadge />}
           </div>
           <p className="text-xs text-muted">

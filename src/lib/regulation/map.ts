@@ -43,7 +43,8 @@ export function getRegulationMapGeometry(): RegulationMapGeometry {
     ],
     { type: "FeatureCollection", features },
   );
-  const path = geoPath(projection).digits(1);
+  // Whole units: the map never renders wider than its 960-unit viewBox, and it halves the HTML.
+  const path = geoPath(projection).digits(0);
   const shapes = features.map((f, i) => ({
     // A few disputed territories have no ISO id in world-atlas.
     id: f.id === undefined ? `x${i}` : String(f.id),

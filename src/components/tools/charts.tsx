@@ -1,20 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import {
-  CategoryScale,
-  Chart,
-  LinearScale,
-  LineController,
-  LineElement,
-  PointElement,
-  ScatterController,
-  Tooltip,
-} from "chart.js";
 import { formatPrice, formatUsdCompact } from "@/lib/format";
+import { loadChart, type ChartInstance } from "@/lib/chartjs";
 import { useTheme } from "@/lib/useTheme";
 
-Chart.register(LineController, ScatterController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip);
 
 /** Series colours (CSS variables): up to 4 series, as the comparator allows. */
 export const SERIES_COLORS = ["--chart", "--status-ok", "--fg", "--status-watch"];
@@ -70,7 +60,12 @@ export function LineChart({
     if (!ref.current || theme === null || times.length === 0) return;
     const muted = cssVar("--muted");
     const font = baseFont();
-    const chart = new Chart(ref.current, {
+    let chart: ChartInstance | undefined;
+    let cancelled = false;
+    const canvas = ref.current;
+    void loadChart().then((Chart) => {
+      if (cancelled) return;
+      chart = new Chart(canvas, {
       type: "line",
       data: {
         labels: times,
@@ -118,7 +113,11 @@ export function LineChart({
         },
       },
     });
-    return () => chart.destroy();
+    });
+    return () => {
+      cancelled = true;
+      chart?.destroy();
+    };
   }, [times, series, format, reference, theme]);
 
   return (
@@ -153,7 +152,12 @@ export function ScatterChart({
       title: { display: true, text: title, color: muted, font },
       ticks: { color: muted, font, maxTicksLimit: 6, callback: (v: string | number) => formatPrice(Number(v)) },
     });
-    const chart = new Chart(ref.current, {
+    let chart: ChartInstance | undefined;
+    let cancelled = false;
+    const canvas = ref.current;
+    void loadChart().then((Chart) => {
+      if (cancelled) return;
+      chart = new Chart(canvas, {
       type: "scatter",
       data: { datasets: [{ data: points, backgroundColor: `${cssVar("--chart")}66`, pointRadius: 2.5, pointHoverRadius: 5 }] },
       options: {
@@ -166,7 +170,11 @@ export function ScatterChart({
         },
       },
     });
-    return () => chart.destroy();
+    });
+    return () => {
+      cancelled = true;
+      chart?.destroy();
+    };
   }, [points, xLabel, yLabel, theme]);
 
   return (

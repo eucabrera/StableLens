@@ -39,7 +39,7 @@ export function CompanyLogo({ name, logoUrl, size = 40 }: { name: string; logoUr
     <span
       aria-hidden="true"
       style={{ ...style, fontSize: size * 0.38 }}
-      className="flex shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 font-semibold tracking-tight text-muted"
+      className="flex shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 font-semibold tracking-tight text-fg"
     >
       {initials}
     </span>

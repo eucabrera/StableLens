@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { betaGateEnabled } from "@/lib/beta/invites";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/monitor", "/directory", "/regulation", "/research", "/tools", "/api/export"];
+const PROTECTED_PREFIXES = ["/dashboard", "/monitor", "/directory", "/regulation", "/research", "/tools", "/api/export", "/admin", "/welcome"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -36,6 +37,19 @@ export async function updateSession(request: NextRequest) {
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", path);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // Private beta: signed-in users need a beta_members row (granted by an invite code).
+  if (user && betaGateEnabled() && PROTECTED_PREFIXES.some((p) => path.startsWith(p))) {
+    const { data, error } = await supabase.from("beta_members").select("user_id").eq("user_id", user.id).maybeSingle();
+    // If the table is missing (migration not run yet), fail open rather than lock everyone out.
+    if (error) console.error("beta gate check failed", error.message);
+    else if (!data) {
+      const inviteUrl = request.nextUrl.clone();
+      inviteUrl.pathname = "/invite";
+      inviteUrl.search = "";
+      return NextResponse.redirect(inviteUrl);
+    }
   }
 
   return response;
