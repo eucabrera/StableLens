@@ -27,7 +27,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardIcon },
   { label: "Peg monitor", href: "/monitor", icon: PegIcon },
-  { label: "Directory", href: "/directory", icon: DirectoryIcon, soon: "S5" },
+  { label: "Directory", href: "/directory", icon: DirectoryIcon },
   { label: "Regulation", href: "/regulation", icon: RegulationIcon, soon: "S6" },
   { label: "Research library", href: "/library", icon: LibraryIcon, soon: "S6" },
   { label: "Analysis tools", href: "/tools", icon: ToolsIcon, soon: "S7" },
